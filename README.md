@@ -1,24 +1,22 @@
 # OpenLCR
-The goal of this project is to produce an accurate, inexpensive, open-source LCR meter with an original design.
+本项目的目标是打造一款高精度、低成本且完全开源的原创 LCR 测试仪。
 
-- What is an LCR meter?
+- 什么是 LCR 测试仪？
+这是一种用于测量电感（L）、电容（C）和电阻（R）的设备。通常，LCR 测试仪还能测量电路元器件的次要参数，例如等效串联电阻（ESR）、品质因数（Q）和漏电阻。
 
-A device that measures inductance (L), capacitance (C), and resistance (R).  Typically, LCR meters also measure secondary parameters of circuit components such as equivalent series resistance, quality factor, and leakage resistance.
+- 这些物理量是如何测量的？
 
-- How are these quantities measured?
+一般来说，LCR 测试仪需要测量阻抗。一种常见的做法是向未知的被测器件（DUT）施加一个已知的电压或电流，然后测量由此产生的另一个未知量（即电流或电压）。如果输入信号是特定频率的正弦波，那么电压和电流振幅的比值就能得出阻抗的幅值，而两者之间的相位差则决定了阻抗的相位。出于计量目的，这种测量通常只在单一精确频率下进行，例如 100 Hz、120 Hz、1 kHz、10 kHz 或 100 kHz。另外，你也可以在多种不同频率下测量阻抗，并生成一张阻抗-频率（Z vs f）曲线图。无论采用哪种方式，结合被测器件的等效模型，都可以利用这些信息来计算出具体的模型参数。在最简单的非平凡情况下，模型可能由串联的电感和电阻（针对电感器）、串联的电容和电阻（针对电容器），或者由串联 RL 与并联 C 组成的网络（针对电阻器）构成。
 
-Generally, an LCR meter needs to measure impedance.  A common way of doing this is to apply a known voltage or current to the unknown device under test, and then measure the uncontrolled quantity (current or voltage, respectively) that results.  If the input is sinusoidal at a set frequency, the ratio of the voltage and current amplitudes gives the magnitude of the impedance.  The difference in phase between the two gives the phase of the impedance.  For metrology purposes, this measurement will often just be taken at a single precise frequency, such as 100 Hz, 120 Hz, 1 kHz, 10 kHz, or 100 kHz.  Alternatively, you can measure impedance at many different frequencies and generate a plot of Z vs f.  Either way, this information, combined with a model for the device under test, can be used to calculate model parameters.  In the simplest nontrivial case, a model may consist of a series inductance and resistance (in the case of an inductor), a series capacitance and resistance (in the case of a capacitor), or a network of series RL and parallel C (for a resistor).
+- 为什么要制作一台 LCR 测试仪？
+在我的电气工程高级课程中，大部分时间都在学习模拟电路设计。最近，我又学习了一些微控制器相关的课程。在这个过程中，我对测量仪器产生了浓厚的兴趣。我想做一个能把这些知识结合起来的项目，而精确测量元器件参数的挑战正好契合这一目标。它有着明确的问题定义和直观的测量技术，但“魔鬼藏在细节中”。寻找合适的元器件、评估它们是否适用于此应用，并最终让它成功运行，是对系统级电子设计和原型制作的一次绝佳锻炼。此外，在实际制作电路时，掌握这些测量手段也非常有用：比如在制作滤波器时（精确匹配的电阻和电容至关重要），或者在制作高频电路时（表征寄生参数对于精确建模必不可少）。抛开这些实际应用不谈，单是应对这个测量挑战本身就充满了乐趣！
 
-- Why make an LCR meter?
+- 市面上难道没有低成本的 LCR 测试仪吗？
 
-I studied analog circuit design for most of my advanced coursework in electrical engineering.  More recently, I took some coursework in microcontrollers.  Along the way, I've gained an appreciation for measurement instrumentation.  I wanted to work on a project that combined all of these topics.  The challenge of precisely measuring component parameters is well-suited for this goal.  It has a well-defined problem and straightforward measurement technique, but the devil is in the details.  Finding suitable components, evaluating them for this application, and just making it work is a valuable exercise in system-level electronics design and prototyping.  Also, being able to take these measurements is useful when making circuits like filters (for which precisely matched resistors and capacitors are essential) or high-frequency circuits (for which characterizing parasitics is essential for accurate modeling).  Regardless of these practical applications for LCR meters, this measurement challenge is just fun!
-
-- Don't low-cost LCR meters already exist?
-
-Probably.  I did a bit of market research at the beginning of this project and was able to find devices that measure L, C, and R along with secondary parameters and even transistor and diode characterization for as little as $30 on Amazon.  The accuracy of such low-cost instruments is not clear though (they make no claims regarding accuracy, have no calibration certification, and contain no datasheet or user manuals), though most devices only display enough information to possibly provide 1% accuracy.  One $30 device I found can measure inductance from 10 uH to 20 H, capacitance from 25 pF to 0.1 F, and resistance from 0.5 ohm to 50 Mohm.  Higher quality devices appear to be available such as battery-powered, handheld, calibrated instruments for $300-$500, including smart tweezers (meant for characterizing primary characteristics and parasitics of surface mount components).  Those instruments claim accuracy on the order of 0.3%.  The range of measured values is something like 1 uH to 1000H for inductors, and unspecified for C and R.  Finally, the highest quality devices are bench-top, rack-mounted, metrology-grade LCR meters.  These devices range in cost from $3,000 (usually used) to $12,000.  Their accuracy is as high as 0.02%, can measure 0.01 mohms to 10 Tohms for R, 0.1 pH to 10GH for L, and 0.1 zF to 10 kF for C.  
+可能是有的。在项目初期我做了一些市场调研，在亚马逊上确实能找到售价低至 30 美元的设备，它们不仅能测量 L、C、R 及次要参数，甚至还能进行晶体管和二极管的表征。不过，这类廉价仪器的精度并不明确（它们没有精度声明，没有校准认证，也没有数据手册或用户指南），尽管大多数设备显示的信息看起来似乎能提供 1% 的精度。我找到的一款 30 美元的设备，能测量 10 uH 到 20 H 的电感、25 pF 到 0.1 F 的电容，以及 0.5 欧姆到 50 MΩ 的电阻。市面上也有更高质量的设备，比如售价 300 到 500 美元的电池供电手持式校准仪器，包括智能镊子（专门用于表征贴片元器件的主要特性和寄生参数）。这些仪器宣称精度在 0.3% 左右，电感测量范围大约是 1 uH 到 1000 H，但电容和电阻的范围未作说明。最后，最高质量的设备是台式、机架安装的计量级 LCR 测试仪。这些设备的价格从 3,000 美元（通常是二手）到 12,000 美元不等。它们的精度高达 0.02%，电阻测量范围可达 0.01 mΩ 到 10 TΩ，电感为 0.1 pH 到 10 GH，电容为 0.1 zF 到 10 kF。
 [Source](https://www.ietlabs.com/pdf/Datasheets/1693.pdf)
 
-I think it will be interesting to see how accurate of an instrument I can make using a modest budget.  Let's find out!
+我觉得，用有限的预算看看自己能做出精度多高的仪器，会是一件很有意思的事。让我们拭目以待吧！
 
 ## Design  (Last updated 4/10/2022)
 
